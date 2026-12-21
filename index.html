@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NMIXX JAPAN SPOT MAP | Created by HatoReto</title>
+  <meta name="description" content="NSWERのための日本全国NMIXX聖地巡礼マップ。メンバー別・エリア別で聖地を探せます。企画・制作：HatoReto">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- ヘッダー -->
+  <header class="site-header">
+    <div class="header-inner">
+      <button type="button" class="logo-btn" data-nav="home" aria-label="ホームに戻る">
+        <span class="logo-mark" aria-hidden="true">🕊</span>
+        <span class="logo-text">
+          <strong>NMIXX JAPAN SPOT MAP</strong>
+          <small>Created by HatoReto</small>
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <!-- メインコンテンツ -->
+  <main class="main-content">
+    <!-- ① ホーム -->
+    <section id="view-home" class="view active" aria-label="ホーム">
+      <div class="hero-card">
+        <p class="hero-badge">NMIXX非公式ファンプロジェクト</p>
+        <h1 class="hero-title">NMIXX JAPAN SPOT MAP</h1>
+        <p class="hero-copy">Find Your Favorite NMIXX Spots.</p>
+        <p class="hero-creator">企画・制作：HatoReto（Created by HatoReto）</p>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-primary" data-nav="spots">聖地を探す</button>
+          <button type="button" class="btn btn-secondary" data-nav="map">地図から探す</button>
+        </div>
+      </div>
+
+      <!-- メンバー別の入口 -->
+      <div class="section-block">
+        <div class="section-head">
+          <h2>メンバーから探す</h2>
+          <button type="button" class="text-link" data-nav="members">一覧を見る</button>
+        </div>
+        <div id="home-member-chips" class="member-chip-grid"></div>
+      </div>
+
+      <!-- 新しく追加された聖地 -->
+      <div class="section-block">
+        <div class="section-head">
+          <h2>新しく追加された聖地</h2>
+          <button type="button" class="text-link" data-nav="spots">すべて見る</button>
+        </div>
+        <div id="home-new-spots" class="spot-grid">
+          <div class="empty-state">
+            <p class="empty-title">まだ聖地が登録されていません</p>
+            <p class="empty-desc">新しい聖地情報をお待ちしています！</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Xで聖地情報を教える -->
+      <div class="info-share-card">
+        <h2>聖地情報を教える</h2>
+        <p>新しい聖地情報は、専用のX投稿へのリプライで教えてください！管理者が内容を確認のうえ掲載します。</p>
+        <button type="button" id="btn-share-x" class="btn btn-accent">聖地情報を教える（Xを開く）</button>
+        <p id="share-x-note" class="helper-text"></p>
+      </div>
+
+      <!-- このサイトについて -->
+      <div class="about-card">
+        <h2>このサイトについて</h2>
+        <p>
+          NMIXX JAPAN SPOT MAPは、NSWERのために制作されたNMIXX非公式のファンプロジェクトです。<br>
+          NMIXXに関連する日本全国のスポットを探し、聖地巡礼を楽しめる場所を目指しています。<br>
+          このサイトはHatoRetoが企画・制作・運営しています。
+        </p>
+      </div>
+    </section>
+
+    <!-- ② メンバー別 -->
+    <section id="view-members" class="view" aria-label="メンバー別">
+      <div class="page-head">
+        <h1>メンバーから探す</h1>
+        <p>メンバーを選ぶと、関連する日本国内の聖地だけを表示します。</p>
+      </div>
+      <div id="member-card-grid" class="member-card-grid"></div>
+    </section>
+
+    <!-- ③ 地図 -->
+    <section id="view-map" class="view" aria-label="地図">
+      <div class="page-head">
+        <h1>地図から探す</h1>
+        <p>ピンをタップすると聖地の概要を確認できます。</p>
+      </div>
+
+      <div class="filter-panel">
+        <select id="map-filter-member" aria-label="メンバーで絞り込み">
+          <option value="">すべてのメンバー</option>
+        </select>
+        <select id="map-filter-category" aria-label="カテゴリーで絞り込み">
+          <option value="">すべてのカテゴリー</option>
+        </select>
+        <select id="map-filter-pref" aria-label="都道府県で絞り込み">
+          <option value="">すべての都道府県</option>
+        </select>
+        <button type="button" id="map-filter-reset" class="btn btn-ghost btn-sm">条件を解除</button>
+      </div>
+
+      <div id="japan-map" class="map-container" aria-label="日本全国の聖地マップ"></div>
+      <p id="map-status" class="helper-text"></p>
+
+      <div class="section-block">
+        <h2 class="sub-heading">地図に表示中の聖地</h2>
+        <div id="map-spot-list" class="spot-list-compact"></div>
+      </div>
+    </section>
+
+    <!-- ④ 聖地一覧 -->
+    <section id="view-spots" class="view" aria-label="聖地一覧">
+      <div class="page-head">
+        <h1>聖地一覧</h1>
+        <p>スポット名やエリア、メンバーで絞り込めます。</p>
+      </div>
+
+      <div class="search-card">
+        <input type="search" id="search-keyword" placeholder="スポット名・市区町村で検索" aria-label="スポット名・市区町村で検索">
+        <div class="filter-grid">
+          <select id="filter-member" aria-label="メンバー">
+            <option value="">すべてのメンバー</option>
+          </select>
+          <select id="filter-category" aria-label="カテゴリー">
+            <option value="">すべてのカテゴリー</option>
+          </select>
+          <select id="filter-pref" aria-label="都道府県">
+            <option value="">すべての都道府県</option>
+          </select>
+          <button type="button" id="filter-reset" class="btn btn-ghost">条件を解除</button>
+        </div>
+      </div>
+
+      <p id="spots-count" class="result-count"></p>
+      <div id="spots-list" class="spot-grid"></div>
+    </section>
+
+    <!-- ⑤ 聖地詳細 -->
+    <section id="view-detail" class="view" aria-label="聖地詳細">
+      <button type="button" id="btn-back-from-detail" class="back-btn">← 戻る</button>
+      <div id="detail-content"></div>
+    </section>
+
+    <!-- ⑥ マイページ -->
+    <section id="view-mypage" class="view" aria-label="マイページ">
+      <div class="page-head">
+        <h1>マイページ</h1>
+        <p>お気に入りや巡礼記録をこのブラウザに保存します。会員登録は不要です。</p>
+      </div>
+
+      <div class="tab-bar" role="tablist">
+        <button type="button" class="tab-btn active" data-mypage-tab="favorite" role="tab">お気に入り</button>
+        <button type="button" class="tab-btn" data-mypage-tab="want" role="tab">行きたい</button>
+        <button type="button" class="tab-btn" data-mypage-tab="visited" role="tab">巡礼済み</button>
+      </div>
+
+      <div id="mypage-list" class="spot-grid"></div>
+    </section>
+  </main>
+
+  <!-- 全ページ共通フッター -->
+  <footer class="site-footer">
+    <p class="footer-title">NMIXX JAPAN SPOT MAP</p>
+    <p class="footer-creator">Created &amp; Designed by HatoReto</p>
+    <p class="footer-note">NMIXX非公式ファンプロジェクト</p>
+  </footer>
+
+  <!-- スマホ下部固定ナビゲーション -->
+  <nav class="bottom-nav" aria-label="メインナビゲーション">
+    <button type="button" class="nav-item active" data-nav="home">
+      <span class="nav-icon" aria-hidden="true">🏠</span>
+      <span class="nav-label">ホーム</span>
+    </button>
+    <button type="button" class="nav-item" data-nav="members">
+      <span class="nav-icon" aria-hidden="true">🐳</span>
+      <span class="nav-label">メンバー</span>
+    </button>
+    <button type="button" class="nav-item" data-nav="map">
+      <span class="nav-icon" aria-hidden="true">🗺️</span>
+      <span class="nav-label">地図</span>
+    </button>
+    <button type="button" class="nav-item" data-nav="spots">
+      <span class="nav-icon" aria-hidden="true">📍</span>
+      <span class="nav-label">聖地一覧</span>
+    </button>
+    <button type="button" class="nav-item" data-nav="mypage">
+      <span class="nav-icon" aria-hidden="true">📖</span>
+      <span class="nav-label">マイページ</span>
+    </button>
+  </nav>
+
+  <!-- 読み込み・通知トースト -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="js/config.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

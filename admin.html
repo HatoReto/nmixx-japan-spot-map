@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>管理者ページ | NMIXX JAPAN SPOT MAP</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="admin-body">
+  <header class="site-header">
+    <div class="header-inner">
+      <span class="logo-text">
+        <strong>管理者ページ（JSON編集）</strong>
+        <small>NMIXX JAPAN SPOT MAP / HatoReto</small>
+      </span>
+      <a href="index.html" class="btn btn-ghost btn-sm">サイトを見る</a>
+    </div>
+  </header>
+
+  <main class="main-content admin-main">
+    <div class="admin-topbar">
+      <h1>聖地データ管理</h1>
+      <button type="button" id="btn-download-json" class="btn btn-primary btn-sm">spots.jsonをダウンロード</button>
+    </div>
+
+    <!-- JSON読み込み・書き出し -->
+    <section class="admin-card">
+      <h2>JSONファイルの読み込み・書き出し</h2>
+      <p class="helper-text">
+        1. 現在の <code>data/spots.json</code> を読み込むか、手元のJSONファイルを選択します。<br>
+        2. 追加・編集・削除を行ったあと、<code>spots.json</code> をダウンロードしてGitHubの <code>data/spots.json</code> にアップロードしてください。
+      </p>
+      <div class="form-actions">
+        <button type="button" id="btn-load-remote-json" class="btn btn-secondary btn-sm">現在の data/spots.json を読み込む</button>
+        <label class="btn btn-ghost btn-sm file-label-btn">
+          JSONファイルを選択
+          <input type="file" id="input-json-file" accept=".json,application/json" class="hidden">
+        </label>
+        <button type="button" id="btn-download-json-sub" class="btn btn-primary btn-sm">JSONを書き出す</button>
+      </div>
+      <p id="json-io-message" class="status-msg"></p>
+    </section>
+
+    <!-- 新規登録・編集フォーム -->
+    <section class="admin-card">
+      <h2 id="form-heading">新しい聖地を追加</h2>
+      <form id="spot-form" class="form-stack">
+        <input type="hidden" id="spot-id">
+
+        <label>
+          スポット名 <span class="required">必須</span>
+          <input type="text" id="spot-name" required placeholder="例：〇〇カフェ 渋谷店">
+        </label>
+
+        <div class="form-row">
+          <label>
+            カテゴリー <span class="required">必須</span>
+            <select id="spot-category" required></select>
+          </label>
+          <label>
+            営業状況などの補足情報
+            <select id="spot-status">
+              <option value="営業中">営業中</option>
+              <option value="期間限定・終了">期間限定・終了</option>
+              <option value="閉店">閉店</option>
+              <option value="不明">不明</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="form-row">
+          <label>
+            都道府県
+            <input type="text" id="spot-pref" placeholder="例：東京都">
+          </label>
+          <label>
+            市区町村
+            <input type="text" id="spot-city" placeholder="例：渋谷区">
+          </label>
+        </div>
+
+        <label>
+          住所
+          <input type="text" id="spot-address" placeholder="例：東京都渋谷区...">
+        </label>
+
+        <div class="form-row">
+          <label>
+            緯度（確認済みの場合のみ）
+            <input type="number" step="any" id="spot-lat" placeholder="例：35.6595">
+          </label>
+          <label>
+            経度（確認済みの場合のみ）
+            <input type="number" step="any" id="spot-lng" placeholder="例：139.7004">
+          </label>
+        </div>
+
+        <fieldset class="member-fieldset">
+          <legend>関連メンバー（複数選択可）</legend>
+          <div id="spot-members-checkboxes" class="checkbox-grid"></div>
+        </fieldset>
+
+        <label>
+          聖地として紹介する理由
+          <input type="text" id="spot-reason" placeholder="例：公式Vlogで訪問">
+        </label>
+
+        <label>
+          詳細説明
+          <textarea id="spot-description" rows="3" placeholder="聖地に関する詳しい情報や注意点など"></textarea>
+        </label>
+
+        <label>
+          根拠となる公式動画・SNSのURL
+          <input type="url" id="spot-source-url" placeholder="https://...">
+        </label>
+
+        <label>
+          Google MapsのURL（任意・未入力なら住所/座標から自動生成）
+          <input type="url" id="spot-maps-url" placeholder="https://maps.google.com/?q=...">
+        </label>
+
+        <label>
+          写真URL
+          <input type="url" id="spot-image-url" placeholder="https://...">
+        </label>
+
+        <label class="checkbox-inline">
+          <input type="checkbox" id="spot-published" checked>
+          この聖地を公開対象に含める
+        </label>
+
+        <div class="form-actions">
+          <button type="submit" id="btn-save-spot" class="btn btn-primary">入力内容を確認して反映</button>
+          <button type="button" id="btn-cancel-edit" class="btn btn-ghost hidden">編集をやめる</button>
+        </div>
+      </form>
+      <p id="spot-form-message" class="status-msg"></p>
+    </section>
+
+    <!-- 保存前プレビュー -->
+    <section class="admin-card">
+      <h2>反映・書き出し前プレビュー</h2>
+      <p class="helper-text">現在フォームに入力されている内容（または選択中の聖地）の表示イメージです。</p>
+      <div id="spot-preview" class="preview-box"></div>
+    </section>
+
+    <!-- 編集中の一覧 -->
+    <section class="admin-card">
+      <h2>編集中の聖地一覧（<span id="admin-spots-count">0</span>件）</h2>
+      <div id="admin-spots-list" class="admin-spot-list"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p class="footer-title">NMIXX JAPAN SPOT MAP</p>
+    <p class="footer-creator">Created &amp; Designed by HatoReto</p>
+    <p class="footer-note">NMIXX非公式ファンプロジェクト</p>
+  </footer>
+
+  <script src="js/config.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

@@ -420,12 +420,13 @@ textarea {
 
 .spot-thumb {
   width: 100%;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
+  height: 72px;
+  aspect-ratio: auto;
+  border-radius: 14px;
   background: var(--primary-soft);
   display: grid;
   place-items: center;
-  font-size: 2rem;
+  font-size: 1.75rem;
   color: var(--primary-dark);
 }
 

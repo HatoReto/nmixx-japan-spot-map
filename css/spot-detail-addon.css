@@ -1,0 +1,18 @@
+.spot-image-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 160px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(168, 218, 236, 0.25), rgba(255, 255, 255, 0.85));
+  color: #355070;
+  font-size: 0.9rem;
+}
+
+.site-disclaimer {
+  margin-top: 24px;
+  padding: 12px 16px;
+  font-size: 0.8rem;
+  color: #4a5568;
+  text-align: center;
+}

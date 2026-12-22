@@ -6,7 +6,7 @@ window.APP_CONFIG = {
   SPOTS_JSON_PATH: "data/spots.json",
 
   // X（旧Twitter）の聖地情報募集ポストURL（未設定の場合は空欄のままにします）
-  DEFAULT_X_POST_URL: "",
+  DEFAULT_X_POST_URL: "https://x.com/HatoReto/status/1234567890123456789",
 
   MEMBERS: [
     { id: "LILY", name: "LILY", color: "#E8F4FA", emoji: "🐨" },

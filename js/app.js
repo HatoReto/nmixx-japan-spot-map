@@ -589,4 +589,35 @@
   renderMemberEntries();
   bindEvents();
   loadInitialData();
+
+  const X_SPOT_SUBMISSION_URL =
+  "https://x.com/hatoreto/status/2135630061403508910";
+
+function initShareXButton() {
+  const button = document.getElementById("btn-share-x");
+  const note = document.getElementById("share-x-note");
+  if (!button) return;
+
+  const isConfigured =
+    X_SPOT_SUBMISSION_URL.startsWith("https://") &&
+    !X_SPOT_SUBMISSION_URL.includes("ここに投稿IDを入れる");
+
+  if (!isConfigured) {
+    button.disabled = true;
+    if (note) {
+      note.textContent = "募集ポストのURLを設定すると利用できます。";
+    }
+    return;
+  }
+
+  button.addEventListener("click", () => {
+    window.open(X_SPOT_SUBMISSION_URL, "_blank", "noopener,noreferrer");
+  });
+
+  if (note) {
+    note.textContent = "別タブで募集ポストが開きます。";
+  }
+}
+
+initShareXButton();
 })();
